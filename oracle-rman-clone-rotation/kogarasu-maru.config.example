@@ -1,0 +1,23 @@
+# Example values for the historical Oracle 12.2 script.
+# Use an isolated lab and supply credentials through local configuration.
+
+DEBUG=1
+
+BASESIDLIST=(DEVA DEVB)
+SIDLIST=""
+PRODUCTIONDBNAME=LABSRC
+PRODUCTIONDBNAMEG=LABSRCG
+PRODUCTIONDBNAMEGDN=LABSRCGDN
+PRODUCTIONDBID=0
+
+# Recovery catalog identifiers. Zero values are placeholders.
+CATALOG_DB_KEY=0
+CATALOG_SITE_KEY=0
+RMANCREDENTIALS=""
+
+# The historical script also contains example Oracle home and ASM paths.
+CLUSTERNODES="clone-node1.example.invalid clone-node2.example.invalid"
+ARCHIVE_TABLESPACES="HISTORY_ARCHIVE"
+
+USERPASS=""
+REPORTADDRESS=""

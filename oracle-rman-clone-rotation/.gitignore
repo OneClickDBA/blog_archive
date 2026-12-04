@@ -1,0 +1,5 @@
+/kogarasu-maru.config
+/logs/
+*.log
+*.err
+*~
