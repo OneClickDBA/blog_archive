@@ -1,0 +1,52 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.1-slim-faststart
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:?Set ORACLE_ADMIN_PASSWORD in .env}
+      APP_USER: cachehandoff_source
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD:?Set ORACLE_APP_PASSWORD in .env}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./oracle-init.sql:/container-entrypoint-initdb.d/10-seed.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 48
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: cachehandoff
+      MYSQL_USER: cachehandoff_loader
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/10-cache.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  refresh:
+    profiles: [tools]
+    build: .
+    environment:
+      ORACLE_DSN: oracle:1521/FREEPDB1
+      ORACLE_USER: cachehandoff_source
+      ORACLE_PASSWORD: ${ORACLE_APP_PASSWORD:?Set ORACLE_APP_PASSWORD in .env}
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: cachehandoff
+      MYSQL_USER: cachehandoff_loader
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?Set MYSQL_APP_PASSWORD in .env}
+    depends_on:
+      oracle:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+
+volumes:
+  oracle-data:
+  mysql-data:
